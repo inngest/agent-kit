@@ -7,12 +7,12 @@ import {
   createTool,
 } from "@inngest/agent-kit";
 import { createServer } from "@inngest/agent-kit/server";
-import { createSmitheryUrl } from "@smithery/sdk/config.js"
 import { z } from "zod";
 
-const smitheryUrl = createSmitheryUrl("https://server.smithery.ai/neon/ws", {
-  "neonApiKey": process.env.NEON_API_KEY
-})
+const neonApiKey = process.env.NEON_API_KEY;
+if (!neonApiKey) {
+  throw new Error("Set NEON_API_KEY before starting the Neon example.");
+}
 
 const neonAgent = createAgent({
   name: "neon-agent",
@@ -35,11 +35,28 @@ const neonAgent = createAgent({
     {
       name: "neon",
       transport: {
-        type: "ws",
-        url: smitheryUrl.toString()
+        type: "streamable-http",
+        url: "https://mcp.neon.tech/mcp",
+        requestInit: {
+          headers: { Authorization: `Bearer ${neonApiKey}` },
+        },
       }
     }
-  ]
+  ],
+  lifecycle: {
+    onStart({ agent, prompt, history }) {
+      // AgentKit 0.13.2 discovers MCP parameters as Zod 3 schemas.
+      for (const tool of agent.tools.values()) {
+        const inputSchema = tool.mcp?.tool.inputSchema;
+        if (inputSchema && !(tool.parameters instanceof z.ZodType)) {
+          tool.parameters = z.fromJSONSchema(
+            inputSchema as Parameters<typeof z.fromJSONSchema>[0]
+          );
+        }
+      }
+      return { prompt, history: history ?? [], stop: false };
+    },
+  },
 })
 
 
@@ -48,7 +65,7 @@ const neonAgentNetwork = createNetwork({
   name: "neon-agent",
   agents: [neonAgent],
   defaultModel: anthropic({
-    model: "claude-3-5-sonnet-20240620",
+    model: "claude-sonnet-5-5",
     defaultParameters: {
       max_tokens: 1000,
     },
