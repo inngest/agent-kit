@@ -10,8 +10,7 @@ import ParamField from '../../../components/ParamField.astro';
 AgentKit supports using [Claude's Model Context Protocol](https://modelcontextprotocol.io/) as tools.
 
 Using MCP as tools allows you to use any MCP server as a tool in your AgentKit network, enabling your Agent
-to access thousands of pre-built tools to interact with. Our integration with [Smithery](https://smithery.ai/)
-provides a registry of MCP servers for common use cases, with more than 2,000 servers across multiple use cases.
+to access existing tools through their servers. Use the [Smithery registry](https://smithery.ai/) to discover servers and refer to each server's documentation for its connection details.
 
 ## Using MCP as tools
 
@@ -40,15 +39,15 @@ const neonAgent = createAgent({
 ```
 
 </TabItem>
-<TabItem label="Smithery MCP server">
+<TabItem label="Hosted Neon MCP server">
 
 ```ts
 import { createAgent } from "@inngest/agent-kit";
-import { createSmitheryUrl } from "@smithery/sdk/config.js";
 
-const smitheryUrl = createSmitheryUrl("https://server.smithery.ai/neon/ws", {
-  neonApiKey: process.env.NEON_API_KEY,
-});
+const neonApiKey = process.env.NEON_API_KEY;
+if (!neonApiKey) {
+  throw new Error("Set NEON_API_KEY before starting the Neon example.");
+}
 
 const neonAgent = createAgent({
   name: "neon-agent",
@@ -59,7 +58,10 @@ const neonAgent = createAgent({
       name: "neon",
       transport: {
         type: "streamable-http",
-        url: neonServerUrl.toString(),
+        url: "https://mcp.neon.tech/mcp",
+        requestInit: {
+          headers: { Authorization: `Bearer ${neonApiKey}` },
+        },
       },
     },
   ],
@@ -85,8 +87,22 @@ The `mcpServers` parameter allows you to configure Model Context Protocol server
   with this name (e.g., "neon-createBranch").
 </ParamField>
 
-<ParamField path="transport" type="TransportSSE | TransportWebsocket" required>
+<ParamField path="transport" type="TransportStreamableHttp | TransportSSE | TransportWebsocket" required>
   The transport configuration for connecting to the MCP server.
+</ParamField>
+
+### TransportStreamableHttp
+
+<ParamField path="type" type="'streamable-http'" required>
+  Selects Streamable HTTP transport.
+</ParamField>
+
+<ParamField path="url" type="string" required>
+  The URL of the Streamable HTTP endpoint.
+</ParamField>
+
+<ParamField path="requestInit" type="RequestInit">
+  Optional HTTP request options such as authorization headers.
 </ParamField>
 
 ### TransportSSE
@@ -120,5 +136,5 @@ The `mcpServers` parameter allows you to configure Model Context Protocol server
 ## Examples
 
 <CardGrid>
-<LinkCard title="Neon Assistant Agent (using MCP)" href="https://github.com/inngest/agent-kit/tree/main/examples/mcp-neon-agent/#readme" description="This example shows how to use the Neon MCP Smithery Server to build a Neon Assistant Agent that can help you manage your Neon databases." />
+<LinkCard title="Neon Assistant Agent (using MCP)" href="https://github.com/inngest/agent-kit/tree/main/examples/mcp-neon-agent/#readme" description="Connect a Neon assistant to the hosted Neon MCP server using Streamable HTTP." />
 </CardGrid>
