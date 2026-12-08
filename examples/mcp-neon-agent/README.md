@@ -8,7 +8,7 @@ This AgentKit agent uses the [hosted Neon MCP server](https://neon.com/docs/ai/n
 
 ## Prerequisites
 
-- Node.js 20 or later
+- Node.js 22.15.0 or later
 - npm
 - An Anthropic API key for Claude
 - A Neon database account and API key
