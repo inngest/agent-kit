@@ -2,7 +2,7 @@
 
 _Build multi-agent networks with deterministic routing and rich tooling via MCP._
 
-![AgentKit Tracing](AgentKit-Tracing.png)
+![AgentKit Tracing](https://raw.githubusercontent.com/inngest/agent-kit/main/AgentKit-Tracing.png)
 
 <p align="center">
     <a href="https://agentkit.inngest.com/overview">Documentation</a>
