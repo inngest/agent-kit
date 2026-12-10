@@ -16,7 +16,7 @@ Both tools run inside `step.run()`, so each Firecrawl call shows up as its own s
 
 ## Prerequisites
 
-- Node.js (v18 or later)
+- Node.js (v22.15 or later)
 - An Inngest account
 - A Firecrawl API key ([get one here](https://www.firecrawl.dev/app/api-keys?utm_source=agent-kit&utm_medium=integration))
 - OpenAI API access
