@@ -1,0 +1,1 @@
+{"dependencies":{"@inngest/agent-kit":"^0.13.2","dotenv":"^17.2.3","floo-sandbox":"^0.4.0","zod":"^4.1.13"},"description":"AgentKit coding agent powered by Floo sandboxes","devDependencies":{"@types/node":"^24.10.1","ts-node":"^10.9.2","typescript":"^5.9.3"},"license":"ISC","name":"floo-coding-agent","scripts":{"start":"tsc; node dist/index.js"},"type":"module","version":"1.0.0"}
