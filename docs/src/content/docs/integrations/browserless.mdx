@@ -83,7 +83,8 @@ Browserless exposes a WebSocket endpoint that Playwright can connect to via `con
             `wss://production-sfo.browserless.io?token=${process.env.BROWSERLESS_API_KEY}`
           );
           try {
-            const page = await browser.newPage();
+            // Use the default context so the page keeps the session's settings.
+            const page = await browser.contexts()[0].newPage();
             await page.goto("https://news.ycombinator.com");
 
             const stories = await page.evaluate((limit) => {
